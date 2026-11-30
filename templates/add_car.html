@@ -67,3 +67,9 @@
     </div>
 </div>
 {% endblock %}
+image_file = request.files.get("image_file")
+if image_file and image_file.filename and allowed_file(image_file.filename):
+    filename = secure_filename(f"{datetime.utcnow().timestamp()}_{image_file.filename}")
+    save_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+    image_file.save(save_path)
+    image_url = url_for("static", filename=f"uploads/{filename}")
