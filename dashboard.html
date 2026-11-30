@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}لوحة التحكم - مزاد السيارات{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4">لوحة التحكم الخاصة بك</h3>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">سياراتي المعروضة ({{ my_cars|length }})</h5>
+                <a href="{{ url_for('add_car') }}" class="btn btn-sm btn-primary">+ إضافة سيارة</a>
+            </div>
+            {% if my_cars %}
+                <ul class="list-group list-group-flush">
+                    {% for car in my_cars %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <div>
+                            <a href="{{ url_for('car_detail', car_id=car.id) }}" class="fw-bold text-decoration-none">{{ car.title }}</a>
+                            <small class="text-muted d-block">السعر الحالي: {{ "{:,.0f}".format(car.current_price) }} ريال</small>
+                        </div>
+                        <span class="badge {% if car.is_expired %}bg-danger{% else %}bg-success{% endif %}">
+                            {% if car.is_expired %}منتهي{% else %}نشط{% endif %}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">لم تقم بعرض أي سيارة في المزاد بعد.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold mb-3">مزايداتي ({{ my_bids|length }})</h5>
+            {% if my_bids %}
+                <ul class="list-group list-group-flush">
+                    {% for bid in my_bids %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <div>
+                            <a href="{{ url_for('car_detail', car_id=bid.car.id) }}" class="fw-bold text-decoration-none">{{ bid.car.title }}</a>
+                            <small class="text-muted d-block">{{ bid.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">{{ "{:,.0f}".format(bid.amount) }} ريال</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">لم تشارك في أي مزايدة بعد.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ car.title }} - تفاصيل المزاد{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <img src="{{ car.image_url }}" class="img-fluid w-100" style="max-height: 420px; object-fit: cover;" alt="{{ car.title }}">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h3 class="fw-bold mb-0">{{ car.title }}</h3>
+                    {% if car.is_expired %}
+                        <span class="badge bg-danger fs-6">المزاد مغلق</span>
+                    {% else %}
+                        <span class="badge bg-success fs-6">المزاد مفتوح</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted">البائع: <strong>{{ car.owner.username }}</strong> | ينتهي في: {{ car.end_time.strftime('%Y-%m-%d %H:%M') }} UTC</p>
+                <hr>
+                <div class="row text-center g-2 mb-3">
+                    <div class="col-4 bg-light p-2 rounded">
+                        <small class="text-muted d-block">الشركة</small>
+                        <strong>{{ car.make }}</strong>
+                    </div>
+                    <div class="col-4 bg-light p-2 rounded">
+                        <small class="text-muted d-block">سنة الصنع</small>
+                        <strong>{{ car.year }}</strong>
+                    </div>
+                    <div class="col-4 bg-light p-2 rounded">
+                        <small class="text-muted d-block">الممشى</small>
+                        <strong>{{ "{:,}".format(car.mileage) }} كم</strong>
+                    </div>
+                </div>
+                <h6 class="fw-bold">الوصف والمواصفات:</h6>
+                <p class="text-secondary">{{ car.description }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <span class="text-muted small">أعلى مزايدة حالية</span>
+            <h2 class="text-primary fw-bold mb-1">{{ "{:,.0f}".format(car.current_price) }} ريال</h2>
+            <p class="small text-muted mb-3">
+                السعر الافتتاحي: {{ "{:,.0f}".format(car.starting_price) }} ريال |
+                الحد الأدنى للزيادة: {{ "{:,.0f}".format(car.min_increment) }} ريال
+            </p>
+
+            {% if car.highest_bidder %}
+                <div class="alert alert-light border py-2 mb-3">
+                    أعلى مزايد حالياً: <strong>{{ car.highest_bidder }}</strong>
+                </div>
+            {% endif %}
+
+            {% if not car.is_expired %}
+                {% if current_user %}
+                    {% if current_user.id != car.owner_id %}
+                    <form method="POST">
+                        <label class="form-label fw-bold">أدخل مبلغ المزايدة (الحد الأدنى {{ "{:,.0f}".format(min_next_bid) }} ريال):</label>
+                        <div class="input-group mb-3">
+                            <input type="number" step="100" min="{{ min_next_bid }}" name="amount" value="{{ min_next_bid|int }}" class="form-control form-control-lg" required>
+                            <span class="input-group-text">ريال</span>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">تأكيد المزايدة</button>
+                    </form>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('close_auction', car_id=car.id) }}">
+                        <button type="submit" class="btn btn-outline-danger w-100">إغلاق المزاد الآن</button>
+                    </form>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-primary w-100">سجل الدخول للمزايدة</a>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-secondary mb-0 text-center">
+                    انتهى هذا المزاد.
+                    {% if car.highest_bidder %}
+                        الفائز: <strong>{{ car.highest_bidder }}</strong> بمبلغ <strong>{{ "{:,.0f}".format(car.current_price) }} ريال</strong>.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card border-0 shadow-sm p-4">
+            <h5 class="fw-bold mb-3">سجل المزايدات ({{ car.bids|length }})</h5>
+            {% if car.bids %}
+                <ul class="list-group list-group-flush">
+                    {% for bid in car.bids %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <div>
+                            <strong>{{ bid.bidder.username }}</strong>
+                            <small class="text-muted d-block">{{ bid.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <span class="badge bg-primary rounded-pill fs-6">{{ "{:,.0f}".format(bid.amount) }} ريال</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted small mb-0">لا توجد مزايدات بعد. كن أول من يزايد!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

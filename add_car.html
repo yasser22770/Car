@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}إضافة سيارة للمزاد{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-4">
+            <h4 class="fw-bold mb-3">عرض سيارة جديدة في المزاد</h4>
+            <form method="POST" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">عنوان الإعلان</label>
+                    <input type="text" name="title" class="form-control" placeholder="مثال: لكزس ES350 2023 نظيفة جداً" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">الشركة المصنعة</label>
+                    <input type="text" name="make" class="form-control" placeholder="Toyota / Lexus" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">الموديل</label>
+                    <input type="text" name="model" class="form-control" placeholder="Camry / ES350" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">سنة الصنع</label>
+                    <input type="number" name="year" value="2023" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">الممشى (كم)</label>
+                    <input type="number" name="mileage" value="25000" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">ناقل الحركة</label>
+                    <select name="transmission" class="form-select">
+                        <option value="أوتوماتيك">أوتوماتيك</option>
+                        <option value="عادي">عادي</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">السعر الافتتاحي (ريال)</label>
+                    <input type="number" name="starting_price" min="1000" step="500" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">الحد الأدنى للزيادة (ريال)</label>
+                    <input type="number" name="min_increment" value="1000" min="100" step="100" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">مدة المزاد (بالساعات)</label>
+                    <select name="duration_hours" class="form-select">
+                        <option value="24">24 ساعة</option>
+                        <option value="48" selected>48 ساعة</option>
+                        <option value="72">72 ساعة (3 أيام)</option>
+                        <option value="168">أسبوع كامل</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">رابط صورة السيارة (اختياري)</label>
+                    <input type="url" name="image_url" class="form-control" placeholder="https://...">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">الوصف وحالة السيارة</label>
+                    <textarea name="description" rows="3" class="form-control" placeholder="اذكر حالة المحرك، البدي، والمواصفات..."></textarea>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary px-4">نشر المزاد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
